@@ -1,0 +1,83 @@
+{% extends 'news/base.html' %}
+
+{% block content %}
+  <section class="controls">
+    <form method="get" class="filters">
+      <div class="field-group">
+        <label>Topic
+          <select name="topic">
+            <option value="">(any)</option>
+            {% for t in topics %}
+              <option value="{{ t.name }}" {% if request.GET.topic == t.name %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>Source
+          <select name="source">
+            <option value="">(any)</option>
+            {% for s in sources %}
+              <option value="{{ s.name }}" {% if request.GET.source == s.name %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>Sentiment
+          <select name="sentiment">
+            <option value="">(any)</option>
+            <option value="positive" {% if request.GET.sentiment == 'positive' %}selected{% endif %}>Positive</option>
+            <option value="neutral" {% if request.GET.sentiment == 'neutral' %}selected{% endif %}>Neutral</option>
+            <option value="negative" {% if request.GET.sentiment == 'negative' %}selected{% endif %}>Negative</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn">Filter</button>
+        <a href="/" class="btn btn-ghost">Clear</a>
+      </div>
+    </form>
+  </section>
+  {% if last_updated %}
+    <div class="last-updated">Last updated: <time title="{{ last_updated }}">{{ last_updated|timesince }} ago</time></div>
+  {% endif %}
+
+  <section class="articles">
+    {% for a in articles %}
+      <article class="card">
+        <div class="card-left">
+    <div class="card-meta">{{ a.source }} • <time title="{{ a.published }}">{{ a.published|timesince }} ago</time> •
+            {% if a.sentiment >= 0.05 %}
+              <span class="sentiment sentiment-positive">{{ a.sentiment_label }}</span>
+            {% elif a.sentiment <= -0.05 %}
+              <span class="sentiment sentiment-negative">{{ a.sentiment_label }}</span>
+            {% else %}
+              <span class="sentiment sentiment-neutral">{{ a.sentiment_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title"><a href="{{ a.url }}" target="_blank">{{ a.title }}</a></h3>
+          <p class="card-excerpt">{{ a.summary|default:a.content }}</p>
+          <div class="card-footer">
+            <span class="topic">{% if a.topic %}{{ a.topic.name }}{% endif %}</span>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <p>No articles yet. Run <code>python manage.py fetch_articles</code> to import some.</p>
+    {% endfor %}
+  </section>
+
+  {% if paginator.num_pages > 1 %}
+    <nav class="pagination">
+      {% if articles.has_previous %}
+        <a href="?page={{ articles.previous_page_number }}" class="btn btn-ghost">Previous</a>
+      {% endif %}
+      <span class="pager-info">Page {{ articles.number }} of {{ paginator.num_pages }}</span>
+      {% if articles.has_next %}
+        <a href="?page={{ articles.next_page_number }}" class="btn btn-ghost">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+{% endblock %}

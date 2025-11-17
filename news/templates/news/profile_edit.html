@@ -1,0 +1,18 @@
+{% extends 'news/base.html' %}
+
+{% block content %}
+  <h2>Edit Profile Preferences</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>
+      <h3>Topics</h3>
+      {{ form.topics }}
+    </div>
+    <div>
+      <h3>Sources</h3>
+      {{ form.sources }}
+    </div>
+    <button type="submit">Save</button>
+  </form>
+{% endblock %}

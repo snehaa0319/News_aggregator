@@ -1,0 +1,15 @@
+/.venv
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+*.log
+.env
+/.env
+/.venv/
+/.venv\
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
